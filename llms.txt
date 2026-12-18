@@ -1,0 +1,35 @@
+# Harvard Dataverse Dataset Monitor with n8n
+
+> Importable n8n workflow and GitHub Action that run the Harvard Dataverse Scraper Apify Actor for one or more search queries, compare each returned dataset with the previous run, and send new datasets plus title, authors, publication date, subjects and description changes to Slack with optional Google Sheets rows.
+
+## Key facts
+
+- Workflow file: `workflows/harvard-dataverse-dataset-monitor.json`
+- Actor: https://apify.com/benthepythondev/harvard-dataverse-datasets-scraper
+- Business: apify, publisher benthepythondev
+- Purpose: monitor Harvard Dataverse datasets by query and report new and changed dataset metadata across runs
+- Outputs: global_id, doi, name, description, authors, authors_text, published_at, published_date, subjects, subjects_text, citation_html, citation, dataset_url, search, source, scraped_at, change_type, changed_fields, previous, first_seen, last_seen
+- Change detection: datasets keyed by search query and dataset identifier in n8n workflow static data or a JSON state file for the GitHub Action; entries unseen for 90 days are pruned; removed datasets are not reported
+- Local filters: subjectFilter keeps datasets whose subjects contain any listed term; excludeKeyword drops datasets whose title, description, subjects or authors contain any listed term
+- Deliveries: Slack incoming webhook, Google Sheets append, or a JSON file from the GitHub Action
+- Credentials: one Apify API token in a Header Auth credential. No Harvard Dataverse API key, DataCite key, login, cookie, proxy, database or LLM key.
+- Empty runs: the Actor run fails on an empty query and the synchronous endpoint returns HTTP 400 `run-failed`; the n8n HTTP node sets `neverError` and the Code node and runner treat that response and any `no_results` marker as no rows
+- Price: Apify pay-per-event billing on the Actor page. On 17 December 2026 the Store page listed the Actor from $1.60 per 1,000 results; Free plan event prices were $0.00005 per run start and $0.0020 per saved dataset.
+
+## Files
+
+- [README.md](https://github.com/benthepythondev00/harvard-dataverse-datasets-scraper-n8n-workflow/blob/main/README.md): setup, inputs, outputs, cost and FAQ
+- [harvard-dataverse-dataset-monitor.json](https://github.com/benthepythondev00/harvard-dataverse-datasets-scraper-n8n-workflow/blob/main/workflows/harvard-dataverse-dataset-monitor.json): importable n8n workflow
+- [action.yml](https://github.com/benthepythondev00/harvard-dataverse-datasets-scraper-n8n-workflow/blob/main/action.yml): composite GitHub Action
+- [run_harvard_dataverse.py](https://github.com/benthepythondev00/harvard-dataverse-datasets-scraper-n8n-workflow/blob/main/scripts/run_harvard_dataverse.py): standard-library Python runner
+- [real-run.json](https://github.com/benthepythondev00/harvard-dataverse-datasets-scraper-n8n-workflow/blob/main/examples/real-run.json): five real rows from the live Actor run on 17 December 2026
+
+## Links
+
+- Harvard Dataverse Scraper Actor: https://apify.com/benthepythondev/harvard-dataverse-datasets-scraper
+- Apify Actor runs API: https://docs.apify.com/api/v2/act-runs-post
+- n8n HTTP Request node: https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.httprequest/
+- GitHub Action metadata syntax: https://docs.github.com/en/actions/sharing-automations/creating-actions/metadata-syntax-for-github-actions
+- Dataverse user guide, dataset licenses: https://guides.dataverse.org/en/latest/user/dataset-management.html
+- DataCite REST API guide: https://support.datacite.org/docs/api
+- DataCite metadata harvesting and CC0 license: https://support.datacite.org/docs/harvesting-datacite-doi-metadata

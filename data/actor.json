@@ -1,0 +1,36 @@
+{
+  "actor": "benthepythondev/harvard-dataverse-datasets-scraper",
+  "actor_id": "qfimE1rR8XVwngdni",
+  "name": "harvard-dataverse-datasets-scraper",
+  "title": "Harvard Dataverse Scraper - Research Datasets",
+  "description": "Search Harvard Dataverse datasets and export names, descriptions, authors, publication dates, subjects, identifiers and links.",
+  "categories": [
+    "DEVELOPER_TOOLS",
+    "BUSINESS",
+    "AUTOMATION"
+  ],
+  "store_url": "https://apify.com/benthepythondev/harvard-dataverse-datasets-scraper",
+  "markdown_url": "https://apify.com/benthepythondev/harvard-dataverse-datasets-scraper.md",
+  "mcp_url": "https://mcp.apify.com/?tools=benthepythondev/harvard-dataverse-datasets-scraper",
+  "pricing_events": [
+    {
+      "event": "apify-actor-start",
+      "price_usd": 5e-05,
+      "title": "Actor Start",
+      "is_one_time": true
+    },
+    {
+      "event": "apify-default-dataset-item",
+      "price_usd": 0.002,
+      "title": "result",
+      "is_one_time": false
+    }
+  ],
+  "upcoming_pricing": null,
+  "stats": {
+    "total_runs": 135,
+    "total_users": 2,
+    "monthly_users": 1
+  },
+  "generated_from": "https://api.apify.com/v2/acts/benthepythondev~harvard-dataverse-datasets-scraper"
+}

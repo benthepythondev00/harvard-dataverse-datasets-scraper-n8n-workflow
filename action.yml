@@ -1,0 +1,72 @@
+name: Harvard Dataverse Dataset Monitor
+description: Run the Harvard Dataverse Scraper Apify Actor and save new or changed datasets plus a plain-text digest.
+author: benthepythondev
+branding:
+  icon: database
+  color: blue
+inputs:
+  apify_token:
+    description: Apify API token with permission to run Actors.
+    required: true
+  queries:
+    description: Comma or newline separated dataset or topic queries, for example "climate, public health". Maximum 20 per run.
+    required: false
+    default: "climate, public health"
+  max_results:
+    description: Maximum Harvard Dataverse datasets requested per search query from 1 to 1000.
+    required: false
+    default: "10"
+  subject_filter:
+    description: Comma-separated subject terms, any match keeps the dataset, for example "Earth and Environmental Sciences, Medicine".
+    required: false
+    default: ""
+  exclude_keyword:
+    description: Comma-separated words to drop from title, description, subjects or authors, for example "replication data, survey".
+    required: false
+    default: ""
+  state_days:
+    description: Days a dataset stays in the snapshot before it is pruned, 1 to 3650.
+    required: false
+    default: "90"
+  state_file:
+    description: JSON file storing the previous dataset snapshot so later runs report only new and changed datasets. Leave empty to report every dataset as new.
+    required: false
+    default: harvard-dataverse-state.json
+  output_path:
+    description: File path for the JSON array of new and changed Harvard Dataverse datasets.
+    required: false
+    default: harvard-dataverse-datasets.json
+outputs:
+  count:
+    description: Number of new and changed datasets returned.
+    value: ${{ steps.run.outputs.count }}
+  new_count:
+    description: Number of datasets seen for the first time.
+    value: ${{ steps.run.outputs.new_count }}
+  updated_count:
+    description: Number of datasets whose title, description, authors, publication date or subjects changed since the previous run.
+    value: ${{ steps.run.outputs.updated_count }}
+  digest:
+    description: Plain-text digest of new and changed datasets, ready for Slack or email.
+    value: ${{ steps.run.outputs.digest }}
+  output_path:
+    description: Path of the written JSON file.
+    value: ${{ steps.run.outputs.output_path }}
+runs:
+  using: composite
+  steps:
+    - id: run
+      shell: bash
+      env:
+        APIFY_TOKEN: ${{ inputs.apify_token }}
+        HARVARD_QUERIES: ${{ inputs.queries }}
+        HARVARD_MAX_RESULTS: ${{ inputs.max_results }}
+        HARVARD_SUBJECT_FILTER: ${{ inputs.subject_filter }}
+        HARVARD_EXCLUDE_KEYWORD: ${{ inputs.exclude_keyword }}
+        HARVARD_STATE_DAYS: ${{ inputs.state_days }}
+        HARVARD_STATE_FILE: ${{ inputs.state_file }}
+      run: |
+        python3 "${{ github.action_path }}/scripts/run_harvard_dataverse.py" \
+          --output "${{ inputs.output_path }}" \
+          --state-file "${{ inputs.state_file }}" \
+          --github-output "$GITHUB_OUTPUT"

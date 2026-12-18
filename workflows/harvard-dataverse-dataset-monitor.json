@@ -1,0 +1,342 @@
+{
+  "name": "Monitor Harvard Dataverse datasets with Slack and Sheets",
+  "nodes": [
+    {
+      "name": "Start here",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        -360
+      ],
+      "parameters": {
+        "width": 580,
+        "height": 400,
+        "content": "## Daily Harvard Dataverse dataset monitor\n\nRuns the [Harvard Dataverse Scraper](https://apify.com/benthepythondev/harvard-dataverse-datasets-scraper) Actor on a schedule for one or more search queries, compares each returned dataset with the previous run, and sends new datasets plus title, authors, publication date, subjects and description changes to Slack with optional Google Sheets rows.\n\n**Who it is for:** research offices, data librarians, grant teams, journalists and open-science developers who track newly published or revised Harvard Dataverse datasets.\n\n**How it works:** set your queries, result cap and optional local filters below, attach an Apify token, run once to seed the snapshot, then activate the schedule. The snapshot lives in n8n workflow static data, so no database is needed.\n\n**Requirements:** an Apify API token in the Header Auth credential named `Authorization: Bearer YOUR_APIFY_TOKEN`. Replace the Slack webhook and Google Sheet placeholders before activating.\n\nCosts come from Apify pay-per-event pricing on the Actor page. On 17 December 2026 the Store page listed the Actor from $1.60 per 1,000 results; on the Free plan a saved dataset costs $0.0020 plus $0.00005 per run start. Narrow `queries` and `maxResults` to keep runs small."
+      }
+    },
+    {
+      "name": "Configure monitoring",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -110,
+        -300
+      ],
+      "parameters": {
+        "width": 380,
+        "height": 220,
+        "content": "### 1. Configure monitoring\nEdit **Set monitor settings**. Put comma-separated dataset or topic terms in `queries` such as `climate, public health` (maximum 20). `maxResults` caps the datasets returned per query from 1 to 1000. Each query is sent as a separate Actor input to **Run Harvard Dataverse Scraper**."
+      }
+    },
+    {
+      "name": "Daily schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -450,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Set monitor settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -190,
+        0
+      ],
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "hdm000000001",
+              "name": "queries",
+              "value": "climate, public health",
+              "type": "string"
+            },
+            {
+              "id": "hdm000000002",
+              "name": "maxResults",
+              "value": 10,
+              "type": "number"
+            },
+            {
+              "id": "hdm000000003",
+              "name": "subjectFilter",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "hdm000000004",
+              "name": "excludeKeyword",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "hdm000000005",
+              "name": "stateDays",
+              "value": 90,
+              "type": "number"
+            },
+            {
+              "id": "hdm000000006",
+              "name": "slackWebhookUrl",
+              "value": "https://hooks.slack.com/services/REPLACE/WITH/YOUR/WEBHOOK",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Authorize Apify",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        160,
+        -300
+      ],
+      "parameters": {
+        "width": 350,
+        "height": 200,
+        "content": "### 2. Authorize Apify\nCreate an **HTTP Request** credential of type **Header Auth** with header name `Authorization` and value `Bearer YOUR_APIFY_TOKEN`. Select it on **Run Harvard Dataverse Scraper**. Never paste a token into the JSON export. The Actor is called synchronously, so the Apify node is not needed."
+      }
+    },
+    {
+      "name": "Split search queries",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        30,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const settings = $('Set monitor settings').first().json;\nconst raw = String(settings.queries || '').split(/[\\n,]/).map((item) => item.trim()).filter(Boolean);\nconst seen = new Set();\nconst queries = raw.filter((query) => {\n  if (seen.has(query)) return false;\n  seen.add(query);\n  return true;\n});\nif (!queries.length) throw new Error('Set at least one search query in Set monitor settings');\nif (queries.length > 20) throw new Error('At most 20 search queries per run');\nif (queries.some((query) => query.length > 120)) throw new Error('Each search query must be 120 characters or fewer');\nconst maxResults = Math.max(1, Math.min(1000, Number(settings.maxResults) || 10));\nreturn queries.map((query) => ({\n  json: {\n    query,\n    maxResults,\n    subjectFilter: String(settings.subjectFilter || ''),\n    excludeKeyword: String(settings.excludeKeyword || ''),\n    stateDays: Number(settings.stateDays) || 90,\n    slackWebhookUrl: String(settings.slackWebhookUrl || ''),\n  },\n}));"
+      }
+    },
+    {
+      "name": "Run Harvard Dataverse Scraper",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/benthepythondev~harvard-dataverse-datasets-scraper/run-sync-get-dataset-items?timeout=300&format=json&clean=true",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify({ query: $json.query, maxResults: $json.maxResults }) }}",
+        "options": {
+          "timeout": 300000,
+          "response": {
+            "response": {
+              "neverError": true,
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Change detection notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        420,
+        -320
+      ],
+      "parameters": {
+        "width": 400,
+        "height": 260,
+        "content": "### 3. Detect dataset changes\nThe Code node ignores the Actor `no_results` marker and HTTP 400 empty-query responses, deduplicates by query and dataset identifier, and applies `subjectFilter` and `excludeKeyword` locally against dataset text. It compares title, description, authors, publication date and subjects with the stored snapshot, ranks new and changed datasets by publication date, and prunes state entries older than `stateDays`."
+      }
+    },
+    {
+      "name": "Detect dataset changes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        470,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const requests = $('Split search queries').all();\nconst items = $input.all();\nconst settings = $('Set monitor settings').first().json;\nconst clean = (value) => value === null || value === undefined ? '' : String(value).trim();\nconst list = (value) => Array.isArray(value) ? value.map((item) => clean(item)).filter(Boolean) : [];\nconst splitTerms = (value) => {\n  const raw = Array.isArray(value) ? value : String(value || '').replace(/\\n/g, ',').split(',');\n  const out = [];\n  const seen = new Set();\n  for (const part of raw) {\n    const term = clean(part).toLowerCase();\n    if (!term || seen.has(term)) continue;\n    seen.add(term);\n    out.push(term);\n  }\n  return out;\n};\nconst stripHtml = (value) => {\n  const text = clean(value);\n  if (!text) return '';\n  return text.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '\"').replace(/&#39;/g, \"'\").replace(/&nbsp;/g, ' ').replace(/\\s+/g, ' ').trim();\n};\nconst queryFor = (index) => {\n  const request = requests[index] && requests[index].json ? requests[index].json : null;\n  if (request) return clean(request.query);\n  if (requests.length === 1 && requests[0] && requests[0].json) return clean(requests[0].json.query);\n  return '';\n};\nconst rawRows = [];\nfor (let i = 0; i < items.length; i++) {\n  let entry = items[i].json;\n  if (entry && typeof entry === 'object' && !Array.isArray(entry) && ('body' in entry) && ('statusCode' in entry || 'headers' in entry)) {\n    if (Number(entry.statusCode) >= 400) continue;\n    entry = entry.body;\n  }\n  if (typeof entry === 'string') {\n    try { entry = JSON.parse(entry); } catch (error) { continue; }\n  }\n  if (entry && typeof entry === 'object' && entry.error) continue;\n  const query = queryFor(i);\n  let rows = [];\n  if (Array.isArray(entry)) {\n    rows = entry;\n  } else if (entry && Array.isArray(entry.items)) {\n    rows = entry.items;\n  } else if (entry && Array.isArray(entry.data)) {\n    rows = entry.data;\n  } else if (entry && typeof entry === 'object' && entry.status !== 'no_results') {\n    rows = [entry];\n  }\n  for (const row of rows) {\n    if (row && typeof row === 'object') rawRows.push({ query, row });\n  }\n}\nconst subjectTerms = splitTerms(settings.subjectFilter);\nconst excludeTerms = splitTerms(settings.excludeKeyword);\nconst passes = (row) => {\n  if (subjectTerms.length) {\n    const subjects = list(row.subjects).join(' ').toLowerCase();\n    if (!subjectTerms.some((term) => subjects.includes(term))) return false;\n  }\n  if (excludeTerms.length) {\n    const haystack = [clean(row.name), clean(row.description), list(row.subjects).join(' '), list(row.authors).join(' ')].join(' ').toLowerCase();\n    if (excludeTerms.some((term) => haystack.includes(term))) return false;\n  }\n  return true;\n};\nconst candidates = new Map();\nfor (const { query, row } of rawRows) {\n  if (row.status === 'no_results' || row.error) continue;\n  const globalId = clean(row.global_id || row.identifier);\n  const datasetUrl = clean(row.dataset_url || row.url);\n  const name = clean(row.name || row.title);\n  if (!globalId && !datasetUrl && !name) continue;\n  const authors = list(row.authors);\n  const subjects = list(row.subjects);\n  const publishedAt = clean(row.published_at || row.publishedAt);\n  const dataset = {\n    global_id: globalId,\n    doi: globalId.toLowerCase().startsWith('doi:') ? globalId.slice(4) : clean(row.doi),\n    name,\n    description: clean(row.description),\n    authors,\n    authors_text: authors.join('; '),\n    published_at: publishedAt,\n    published_date: /^\\d{4}-\\d{2}-\\d{2}/.test(publishedAt) ? publishedAt.slice(0, 10) : '',\n    subjects,\n    subjects_text: subjects.join(', '),\n    citation_html: clean(row.citation_html || row.citationHtml),\n    dataset_url: datasetUrl,\n    source: clean(row.source) || 'Harvard Dataverse',\n    scraped_at: clean(row.scraped_at),\n    search: clean(row.search) || query,\n  };\n  dataset.citation = stripHtml(dataset.citation_html);\n  if (!passes(dataset)) continue;\n  const key = dataset.search + '||' + (dataset.global_id || dataset.dataset_url || dataset.name);\n  if (!candidates.has(key)) candidates.set(key, dataset);\n}\nif (!candidates.size) return [];\nconst staticData = $getWorkflowStaticData('global');\nconst previous = staticData.harvardDataverseSeen && typeof staticData.harvardDataverseSeen === 'object' ? staticData.harvardDataverseSeen : {};\nconst next = { ...previous };\nconst now = new Date().toISOString();\nconst changes = [];\nconst fields = ['name', 'description', 'authors', 'published_at', 'subjects'];\nconst snapshot = (row) => ({\n  name: clean(row.name),\n  description: clean(row.description),\n  authors: list(row.authors),\n  published_at: clean(row.published_at),\n  subjects: list(row.subjects),\n});\nfor (const [key, row] of candidates) {\n  const prev = previous[key];\n  if (!prev || typeof prev !== 'object') {\n    next[key] = { ...row, first_seen: now, last_seen: now };\n    changes.push({ ...row, change_type: 'new', changed_fields: [], previous: {}, first_seen: now, last_seen: now });\n    continue;\n  }\n  const before = snapshot(prev);\n  const changed = [];\n  for (const field of fields) {\n    if (field === 'authors' || field === 'subjects') {\n      if (JSON.stringify(row[field]) !== JSON.stringify(before[field])) changed.push(field);\n    } else if (clean(row[field]) !== clean(before[field])) {\n      changed.push(field);\n    }\n  }\n  const firstSeen = clean(prev.first_seen) || now;\n  if (!changed.length) {\n    next[key] = { ...row, first_seen: firstSeen, last_seen: now };\n    continue;\n  }\n  const previousValues = {};\n  for (const field of changed) previousValues[field] = before[field];\n  next[key] = { ...row, first_seen: firstSeen, last_seen: now };\n  changes.push({ ...row, change_type: 'updated', changed_fields: changed, previous: previousValues, first_seen: firstSeen, last_seen: now });\n}\nconst days = Math.max(1, Math.min(3650, Number(settings.stateDays) || 90));\nconst cutoff = Date.now() - days * 24 * 60 * 60 * 1000;\nfor (const key of Object.keys(next)) {\n  const entry = next[key];\n  if (!entry || typeof entry !== 'object') continue;\n  const seen = Date.parse(clean(entry.last_seen));\n  if (Number.isFinite(seen) && seen < cutoff) delete next[key];\n}\nstaticData.harvardDataverseSeen = next;\nif (!changes.length) return [];\nconst publishedSort = (value) => {\n  const text = clean(value);\n  if (!text) return '\\uffff';\n  const digits = text.slice(0, 10).replace(/\\D/g, '');\n  if (digits.length !== 8) return '\\ufeff' + text;\n  return digits.split('').map((ch) => String(9 - Number(ch))).join('');\n};\nchanges.sort((a, b) => {\n  if (a.change_type !== b.change_type) return a.change_type === 'new' ? -1 : 1;\n  const dateDiff = publishedSort(a.published_at).localeCompare(publishedSort(b.published_at));\n  if (dateDiff !== 0) return dateDiff;\n  const nameDiff = clean(a.name).toLowerCase().localeCompare(clean(b.name).toLowerCase());\n  if (nameDiff !== 0) return nameDiff;\n  return clean(a.search).toLowerCase().localeCompare(clean(b.search).toLowerCase());\n});\nconst newCount = changes.filter((row) => row.change_type === 'new').length;\nconst updatedCount = changes.length - newCount;\nconst parts = [];\nif (newCount) parts.push(newCount + ' new');\nif (updatedCount) parts.push(updatedCount + ' updated');\nconst subject = 'Harvard Dataverse dataset monitor: ' + parts.join(', ');\nconst lines = changes.map((row, index) => {\n  const status = row.change_type === 'updated' ? 'updated: ' + row.changed_fields.join(', ') : row.change_type;\n  const meta = [];\n  if (row.search) meta.push('query ' + row.search);\n  if (row.published_date) meta.push('published ' + row.published_date);\n  if (row.subjects_text) meta.push('subjects ' + row.subjects_text);\n  const block = [(index + 1) + '. ' + (row.name || '?') + ' (' + status + ')'];\n  if (meta.length) block.push(meta.join(' | '));\n  if (row.authors_text) block.push('authors: ' + row.authors_text);\n  if (row.citation) block.push(row.citation);\n  if (row.dataset_url) block.push(row.dataset_url);\n  return block.join('\\n');\n});\nreturn [{\n  json: {\n    count: changes.length,\n    new_count: newCount,\n    updated_count: updatedCount,\n    subject,\n    digest: lines.join('\\n\\n') + '\\n\\nPowered by https://apify.com/benthepythondev/harvard-dataverse-datasets-scraper',\n    slackWebhookUrl: clean(settings.slackWebhookUrl),\n    datasets: changes,\n  },\n}];"
+      }
+    },
+    {
+      "name": "Send Slack digest",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        730,
+        -120
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.slackWebhookUrl }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"text\": {{ JSON.stringify($json.subject + '\\n\\n' + $json.digest) }}\n}",
+        "options": {
+          "timeout": 15000
+        }
+      }
+    },
+    {
+      "name": "Split dataset rows",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        730,
+        120
+      ],
+      "parameters": {
+        "fieldToSplitOut": "datasets",
+        "options": {}
+      }
+    },
+    {
+      "name": "Append to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        990,
+        120
+      ],
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Harvard Dataverse Datasets"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Deliver the digest",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        720,
+        260
+      ],
+      "parameters": {
+        "width": 480,
+        "height": 160,
+        "content": "### 4. Deliver the digest\nReplace the Slack webhook URL in **Set monitor settings** and the Google Sheet ID on **Append to Google Sheets**. Both destinations receive the same new and changed datasets. When a run finds no changes, the Code node returns no items and both delivery nodes are skipped."
+      }
+    }
+  ],
+  "connections": {
+    "Daily schedule": {
+      "main": [
+        [
+          {
+            "node": "Set monitor settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set monitor settings": {
+      "main": [
+        [
+          {
+            "node": "Split search queries",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split search queries": {
+      "main": [
+        [
+          {
+            "node": "Run Harvard Dataverse Scraper",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Harvard Dataverse Scraper": {
+      "main": [
+        [
+          {
+            "node": "Detect dataset changes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Detect dataset changes": {
+      "main": [
+        [
+          {
+            "node": "Send Slack digest",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Split dataset rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split dataset rows": {
+      "main": [
+        [
+          {
+            "node": "Append to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "harvard-dataverse-dataset-monitor-v1",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

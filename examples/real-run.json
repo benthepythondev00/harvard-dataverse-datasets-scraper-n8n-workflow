@@ -1,0 +1,102 @@
+[
+  {
+    "global_id": "doi:10.7910/DVN/DUWBBU",
+    "name": "Climatic characterization of the sites in Argentina (Córdoba y Santiago del Estero)",
+    "description": "Dateset contains past and future exploration on climate in Chancaní, Córdoba and Copo, Santiago del Estero, Argentina. The described variables were proposed by the climatologist, biologist and agronomic engineers and up -dated with the information obtained after the stakeholders workshop. This climatic description is within the framework of the project “Socio-ecological resilience in the face of global environmental change in heterogeneous landscapes – building a common platform for understanding and action”. The project propose the construction of a shared platform to understand socio-ecological resilience and adaptive capacity in the face of rapid large-scale environmental change. This will include the co-production, between scientists and a wide range of other stakeholders, of a shared framework, a set of research questions and a detailed path for their implementation in empirical research, practice and policy. The specific context will be ecologically and socially heterogeneous seasonally-dry forests of South America, subjected to rapid change mainly due to global climatic, ecological and social drivers.",
+    "authors": [
+      "Leandro Díaz",
+      "Anna Sorenson",
+      "Carolina Vera",
+      "Mercedes Carón",
+      "Esteban Kowalojw",
+      "Matías Mastrangelo",
+      "Diego Cabrol",
+      "Flavia Mazzini",
+      "Daniel Cáceres",
+      "Sandra Díaz"
+    ],
+    "published_at": "2025-06-16T15:48:26Z",
+    "subjects": [
+      "Earth and Environmental Sciences"
+    ],
+    "citation_html": "Leandro Díaz; Anna Sorenson; Carolina Vera; Mercedes Carón; Esteban Kowalojw; Matías Mastrangelo; Diego Cabrol; Flavia Mazzini; Daniel Cáceres; Sandra Díaz, 2025, \"Climatic characterization of the sites in Argentina (Córdoba y Santiago del Estero)\", https://doi.org/10.7910/DVN/DUWBBU, Harvard Dataverse, V1",
+    "dataset_url": "https://doi.org/10.7910/DVN/DUWBBU",
+    "source": "Harvard Dataverse",
+    "scraped_at": "2026-12-17T22:49:48.382991+00:00"
+  },
+  {
+    "global_id": "doi:10.7910/DVN/AXGDJO",
+    "name": "Replication Data for: Financial stability in response to climate change in a northern temperate economy - Climate Projections",
+    "description": "The monthly and provincial climate projections from the MARS model. Data projections are also divided into climate normals. Data is provided in trade and combined GDP values.",
+    "authors": [
+      "Stan, Kayla",
+      "Sanchez-Azofeifa, Arturo",
+      "Watt, Graham A."
+    ],
+    "published_at": "2021-11-05T03:03:57Z",
+    "subjects": [
+      "Earth and Environmental Sciences"
+    ],
+    "citation_html": "Stan, Kayla; Sanchez-Azofeifa, Arturo; Watt, Graham A., 2021, \"Replication Data for: Financial stability in response to climate change in a northern temperate economy - Climate Projections\", https://doi.org/10.7910/DVN/AXGDJO, Harvard Dataverse, V1",
+    "dataset_url": "https://doi.org/10.7910/DVN/AXGDJO",
+    "source": "Harvard Dataverse",
+    "scraped_at": "2026-12-17T22:49:48.383080+00:00"
+  },
+  {
+    "global_id": "doi:10.7910/DVN/TNXUUN",
+    "name": "Replication Data for: Financial stability in response to climate change in a northern temperate economy - Binned Canadian Climate Data",
+    "description": "Binned Canadian Climate Data. Data is binned in two degree increments for every province. Data is aggregated from 2000 - 2019.",
+    "authors": [
+      "Stan, Kayla",
+      "Sanchez-Azofeifa, Arturo",
+      "Watt, Graham A."
+    ],
+    "published_at": "2021-11-05T02:49:31Z",
+    "subjects": [
+      "Earth and Environmental Sciences"
+    ],
+    "citation_html": "Stan, Kayla; Sanchez-Azofeifa, Arturo; Watt, Graham A., 2021, \"Replication Data for: Financial stability in response to climate change in a northern temperate economy - Binned Canadian Climate Data\", https://doi.org/10.7910/DVN/TNXUUN, Harvard Dataverse, V1, UNF:6:hwaa63p+E1XT+ew3j8wHbQ== [fileUNF]",
+    "dataset_url": "https://doi.org/10.7910/DVN/TNXUUN",
+    "source": "Harvard Dataverse",
+    "scraped_at": "2026-12-17T22:49:48.383116+00:00"
+  },
+  {
+    "global_id": "doi:10.7910/DVN/J0B3QD",
+    "name": "Replication Data for: Financial stability in response to climate change in a northern temperate economy - Select Monthly Canadian Climate Data",
+    "description": "Select monthly climate data for provinces in Canada. Monthly data includes mean temperature, maximum temperatures, minimum temperature, snow, precipitation, HDD, CDD, and Trade.",
+    "authors": [
+      "Stan, Kayla",
+      "Sanchez-Azofeifa, Arturo",
+      "Watt, Graham A."
+    ],
+    "published_at": "2021-11-05T02:50:00Z",
+    "subjects": [
+      "Earth and Environmental Sciences"
+    ],
+    "citation_html": "Stan, Kayla; Sanchez-Azofeifa, Arturo; Watt, Graham A., 2021, \"Replication Data for: Financial stability in response to climate change in a northern temperate economy - Select Monthly Canadian Climate Data\", https://doi.org/10.7910/DVN/J0B3QD, Harvard Dataverse, V1, UNF:6:PsuWpjgKwMjKT/9QGOfHdA== [fileUNF]",
+    "dataset_url": "https://doi.org/10.7910/DVN/J0B3QD",
+    "source": "Harvard Dataverse",
+    "scraped_at": "2026-12-17T22:49:48.383148+00:00"
+  },
+  {
+    "global_id": "doi:10.7910/DVN/DHDNIC",
+    "name": "Exploring Climate and Health Pathways in the INSPIRE Network",
+    "description": "This is a verbal autopsy data linked with climate data for the Iganga Mayuge Health and Demographic Surveillance Site (IMHDSS), covering the period from January 1, 2007, to December 31, 2022. It includes information on deaths that occurred among residents within the Health and Demographic Surveillance Site. Causes of death were classified using the Inter-VA classification algorithm.",
+    "authors": [
+      "Agnes Kiragga",
+      "Jim Todd",
+      "Dan Kajungu",
+      "Marylene Wamukoya",
+      "Mia Cramplin",
+      "Mark Urassa"
+    ],
+    "published_at": "2025-04-20T00:57:23Z",
+    "subjects": [
+      "Medicine, Health and Life Sciences"
+    ],
+    "citation_html": "Agnes Kiragga; Jim Todd; Dan Kajungu; Marylene Wamukoya; Mia Cramplin; Mark Urassa, 2024, \"Exploring Climate and Health Pathways in the INSPIRE Network\", https://doi.org/10.7910/DVN/DHDNIC, Harvard Dataverse, V2, UNF:6:ui1IdmzJ3W2TC4gKIPj3iw== [fileUNF]",
+    "dataset_url": "https://doi.org/10.7910/DVN/DHDNIC",
+    "source": "Harvard Dataverse",
+    "scraped_at": "2026-12-17T22:49:48.383181+00:00"
+  }
+]
